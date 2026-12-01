@@ -71,7 +71,7 @@ function ListingsPage() {
       if (area) {
         query = query.or("title.ilike.%" + area + "%,city.ilike.%" + area + "%,state.ilike.%" + area + "%,landmarks.ilike.%" + area + "%");
       }
-      query = query.order("featured_until", { ascending: false, nullsFirst: false });
+      query = query.order("sponsored", { ascending: false });
       if (s.sort === "low") query = query.order("price", { ascending: true });
       else if (s.sort === "high") query = query.order("price", { ascending: false });
       else query = query.order("created_at", { ascending: false });
@@ -82,15 +82,10 @@ function ListingsPage() {
       const { data: blueTickOwners, error: badgeError } = owners.length ? await supabase.rpc("blue_tick_owner_ids", { _owners: owners }) : { data: [], error: null };
       if (badgeError) throw badgeError;
       const blueTickSet = new Set((blueTickOwners ?? []).map((row) => row.owner_id));
-      const now = Date.now();
       return rows.map((row) => ({ ...row, owner_blue_tick: !!row.owner_id && blueTickSet.has(row.owner_id) })).sort((a, b) => {
-        const aBoosted = !!a.boosted_until && new Date(a.boosted_until).getTime() > now;
-        const bBoosted = !!b.boosted_until && new Date(b.boosted_until).getTime() > now;
-        if (aBoosted !== bBoosted) return Number(bBoosted) - Number(aBoosted);
-        if (a.owner_blue_tick !== b.owner_blue_tick) return Number(b.owner_blue_tick) - Number(a.owner_blue_tick);
-        const aFeatured = !!a.featured_until && new Date(a.featured_until).getTime() > now;
-        const bFeatured = !!b.featured_until && new Date(b.featured_until).getTime() > now;
-        return Number(bFeatured) - Number(aFeatured);
+        const bySponsored = Number(b.sponsored) - Number(a.sponsored);
+        if (bySponsored !== 0) return bySponsored;
+        return Number(b.owner_blue_tick) - Number(a.owner_blue_tick);
       });
     },
   });
@@ -142,7 +137,7 @@ function ResultCard({ item }: { item: Listing & { owner_blue_tick?: boolean } })
     <img src={listingImage(item)} alt={item.title} loading="lazy" className="aspect-[16/10] w-full rounded-lg object-cover" />
     <div className="p-3">
       <span className="inline-flex rounded-md bg-primary px-2 py-1 text-xs font-medium text-primary-foreground">{label}</span>
-      {item.boosted_until && new Date(item.boosted_until).getTime() > Date.now() && <span className="ml-2 inline-flex rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800">Boosted</span>}
+      {item.sponsored && <span className="ml-2 inline-flex rounded-md bg-accent px-2 py-1 text-xs font-semibold text-accent-foreground">Sponsored</span>}
       {item.owner_blue_tick && <span className="ml-2 inline-flex rounded-md bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-800">Blue Tick</span>}
       <h2 className="mt-3 line-clamp-2 font-semibold">{item.title}</h2>
       <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-4 w-4 shrink-0" />{item.state} · {item.city}</div>

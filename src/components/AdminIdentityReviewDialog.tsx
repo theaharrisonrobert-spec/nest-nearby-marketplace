@@ -118,9 +118,7 @@ export function AdminIdentityReviewDialog({
   onReject,
 }: Props) {
   const [idDocument, setIdDocument] = useState<SignedDocument | null>(null);
-  const [selfieDocument, setSelfieDocument] = useState<SignedDocument | null>(null);
   const [idLoaded, setIdLoaded] = useState(false);
-  const [selfieLoaded, setSelfieLoaded] = useState(false);
   const [nameMatchConfirmed, setNameMatchConfirmed] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -129,9 +127,7 @@ export function AdminIdentityReviewDialog({
   useEffect(() => {
     let cancelled = false;
     setIdDocument(null);
-    setSelfieDocument(null);
     setIdLoaded(false);
-    setSelfieLoaded(false);
     setNameMatchConfirmed(false);
     setZoom(1);
     setLoadFailed(false);
@@ -157,13 +153,9 @@ export function AdminIdentityReviewDialog({
       };
 
       try {
-        const [id, selfie] = await Promise.all([
-          sign(person.id_document_path),
-          sign(person.selfie_document_path),
-        ]);
+        const id = await sign(person.id_document_path);
         if (cancelled) return;
         setIdDocument(id);
-        setSelfieDocument(selfie);
       } catch {
         if (cancelled) return;
         setLoadFailed(true);
@@ -177,8 +169,8 @@ export function AdminIdentityReviewDialog({
     return () => { cancelled = true; };
   }, [open, person]);
 
-  const hasRequiredDocuments = !!person?.id_document_path && (person.account_type === "tenant" || !!person.selfie_document_path);
-  const previewsReady = hasRequiredDocuments && idLoaded && (person?.account_type === "tenant" || selfieLoaded) && !loadFailed && !loading;
+  const hasRequiredDocuments = !!person?.id_document_path;
+  const previewsReady = hasRequiredDocuments && idLoaded && !loadFailed && !loading;
   const identityActionsReady = mode === "identity" && previewsReady;
 
   return (
@@ -208,21 +200,20 @@ export function AdminIdentityReviewDialog({
               {!person.id_document_path ? (
                 <p className="rounded-lg border border-amber-500/40 bg-primary/10 p-4 text-sm font-medium">Awaiting ID Upload — identity approval is unavailable until an ID is uploaded.</p>
               ) : (
-                <p className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm font-medium">ID Uploaded{person.selfie_document_path ? " · Selfie uploaded" : person.account_type === "tenant" ? "" : " · Awaiting selfie upload"}</p>
+                <p className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm font-medium">ID uploaded for review.</p>
               )}
-              <div className={person.account_type === "tenant" ? "max-w-xl" : "grid gap-4 lg:grid-cols-2"}>
+              <div className="max-w-xl">
                 <DocumentPanel label="ID document" path={person.id_document_path} document={idDocument} onLoaded={() => setIdLoaded(true)} onFailed={() => setLoadFailed(true)} zoom={zoom} onZoomChange={setZoom} />
-                {person.account_type !== "tenant" && <DocumentPanel label="Selfie" path={person.selfie_document_path} document={selfieDocument} onLoaded={() => setSelfieLoaded(true)} onFailed={() => setLoadFailed(true)} zoom={zoom} onZoomChange={setZoom} />}
               </div>
             </section>
 
             {mode === "identity" && (
               <div className="space-y-4 border-t border-border pt-4">
-                {!hasRequiredDocuments && <p className="text-sm text-muted-foreground">{person.account_type === "tenant" ? "Upload the ID before this submission can be reviewed." : "Upload both the ID and selfie before this submission can be reviewed."}</p>}
+                {!hasRequiredDocuments && <p className="text-sm text-muted-foreground">Upload an ID before this submission can be reviewed.</p>}
                 {hasRequiredDocuments && (
                   <label className="flex items-start gap-2 text-sm">
                     <input type="checkbox" checked={nameMatchConfirmed} disabled={!previewsReady} onChange={(event) => setNameMatchConfirmed(event.target.checked)} className="mt-1" />
-                    <span>{person.account_type === "tenant" ? "I reviewed the ID and confirmed the name matches the registered name above." : "I viewed both documents and manually confirmed the name on the ID matches the registered name above."}</span>
+                    <span>I reviewed the ID and confirmed the name matches the registered name above.</span>
                   </label>
                 )}
                 <div className="flex flex-wrap justify-end gap-3">
