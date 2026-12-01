@@ -10,7 +10,7 @@ import hero from "@/assets/hero.jpg";
 
 type Row = Database["public"]["Tables"]["listings"]["Row"];
 export type Listing = Omit<Row, "contact_phone" | "address" | "promotion_requested">;
-export const APARTMENT_SUBTYPES = ["Studio", "1 bedroom", "2 bedrooms", "3 bedrooms", "4+ bedrooms"] as const;
+export const APARTMENT_SUBTYPES = ["Flat", "Mini Flat", "Self-Contain", "Room & Parlour", "Studio", "Duplex", "Bungalow", "Penthouse", "Villa", "Townhouse"] as const;
 
 /** Public columns only — phone and exact address are never readable by visitors. */
 export const LISTING_COLS =

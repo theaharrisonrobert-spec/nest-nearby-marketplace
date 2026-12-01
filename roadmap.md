@@ -1,6 +1,5 @@
 # RentReady changes
-- [x] Resolve the reported listing/admin TypeScript errors against the existing database schema.
-- [ ] Restore the missing backend fields, tables, functions, grants, and row policies needed by listing and profile screens; verify build and access. Blocked until the pending legacy migration chain is reconciled safely.
+- [ ] Restore the missing backend fields, tables, functions, grants, and row policies needed by listing, profile, and admin screens; verify build and access. Blocked: pending legacy SQL would replace the current admin rule and add an auth-table trigger.
 - [ ] Security fix 03: inspect and secure file storage; preserve files and test visitor, tenant, owner and admin access.
 - [x] Security fix 01: lock landlord phone numbers and hidden addresses at database level (tested 4 roles).
 - [x] Security fix 02: block fake admin notifications (tested 4 roles).
