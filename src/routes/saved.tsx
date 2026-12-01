@@ -30,7 +30,7 @@ function SavedPage() {
     enabled: loaded && savedIds.length > 0,
     queryFn: async () => {
       const { data, error } = await supabase.from("listings").select(LISTING_COLS)
-        .in("id", savedIds).eq("status", "approved").eq("availability_status", "available").eq("is_sample", false);
+        .in("id", savedIds).eq("status", "approved").eq("is_sample", false);
       if (error) throw error;
       const byId = new Map((data ?? []).map((listing) => [listing.id, listing]));
       return savedIds.map((id) => byId.get(id)).filter((listing): listing is Listing => !!listing);
